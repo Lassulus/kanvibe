@@ -251,6 +251,19 @@
     "viewDiff": "Diff 보기",
     "fileCount": "{count}개 파일 변경",
     "viewed": "확인 완료",
-    "markViewed": "확인"
+    "markViewed": "확인",
+    "reviewMode": "리뷰",
+    "commentPlaceholder": "리뷰 코멘트 추가... (Ctrl+Enter로 제출, Esc로 취소)",
+    "commentShortcut": "Ctrl+Enter 제출 · Esc 취소",
+    "commentCancel": "취소",
+    "commentAdd": "코멘트 추가",
+    "commentEdit": "코멘트 수정",
+    "commentDelete": "코멘트 삭제",
+    "commentCount": "{count}개의 코멘트",
+    "commentOnLine": "{line}번 라인에 코멘트",
+    "commentClickHint": "클릭하여 코멘트 추가",
+    "exportComments": "리뷰 복사",
+    "commentExporting": "복사 중...",
+    "commentExported": "클립보드에 복사됨"
   }
 }

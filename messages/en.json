@@ -251,6 +251,19 @@
     "viewDiff": "View Diff",
     "fileCount": "{count} files changed",
     "viewed": "Viewed",
-    "markViewed": "Viewed"
+    "markViewed": "Viewed",
+    "reviewMode": "Review",
+    "commentPlaceholder": "Add a review comment... (Ctrl+Enter to submit, Esc to cancel)",
+    "commentShortcut": "Ctrl+Enter to submit · Esc to cancel",
+    "commentCancel": "Cancel",
+    "commentAdd": "Add comment",
+    "commentEdit": "Edit comment",
+    "commentDelete": "Delete comment",
+    "commentCount": "{count} comments",
+    "commentOnLine": "Comment on line {line}",
+    "commentClickHint": "Click to add a comment",
+    "exportComments": "Copy review",
+    "commentExporting": "Copying...",
+    "commentExported": "Copied to clipboard"
   }
 }

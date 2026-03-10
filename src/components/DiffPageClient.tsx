@@ -10,9 +10,21 @@ import {
   saveFileContent,
 } from "@/app/actions/diff";
 import DiffFileTree from "./DiffFileTree";
+import { exportCommentsAsMarkdown, getCommentsForTask } from "@/app/actions/diffComments";
+import type { DiffCommentData } from "@/app/actions/diffComments";
 
 /** Monaco 에디터는 SSR 미지원이므로 dynamic import한다 */
 const DiffMonacoViewer = dynamic(() => import("./DiffMonacoViewer"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex-1 flex items-center justify-center bg-bg-page">
+      <div className="text-text-muted text-sm">Loading editor...</div>
+    </div>
+  ),
+});
+
+/** 코멘트 기능이 포함된 diff 뷰어 */
+const DiffViewWithComments = dynamic(() => import("./DiffViewWithComments"), {
   ssr: false,
   loading: () => (
     <div className="flex-1 flex items-center justify-center bg-bg-page">
@@ -30,7 +42,7 @@ const DiffFileEditor = dynamic(() => import("./DiffFileEditor"), {
   ),
 });
 
-type ViewMode = "diff" | "edit";
+type ViewMode = "diff" | "edit" | "review";
 
 interface DiffPageClientProps {
   taskId: string;
@@ -80,6 +92,34 @@ export default function DiffPageClient({ taskId, files }: DiffPageClientProps) {
   });
   const [sidebarWidth, setSidebarWidth] = useState(DEFAULT_SIDEBAR_WIDTH);
   const isResizing = useRef(false);
+  const [totalCommentCount, setTotalCommentCount] = useState(0);
+  const [exportingComments, setExportingComments] = useState(false);
+
+  /** 전체 코멘트 수를 주기적으로 갱신한다 */
+  useEffect(() => {
+    let cancelled = false;
+    const refresh = () => {
+      getCommentsForTask(taskId).then((data) => {
+        if (!cancelled) setTotalCommentCount(data.length);
+      });
+    };
+    refresh();
+    const interval = setInterval(refresh, 3000);
+    return () => { cancelled = true; clearInterval(interval); };
+  }, [taskId]);
+
+  /** 코멘트를 마크다운으로 내보내 클립보드에 복사한다 */
+  const handleExportComments = useCallback(async () => {
+    setExportingComments(true);
+    try {
+      const markdown = await exportCommentsAsMarkdown(taskId);
+      if (markdown) {
+        await navigator.clipboard.writeText(markdown);
+      }
+    } finally {
+      setExportingComments(false);
+    }
+  }, [taskId]);
 
   /** 전체 파일의 총 변경 라인 수를 계산한다 */
   const totalStats = useMemo(() => {
@@ -241,6 +281,21 @@ export default function DiffPageClient({ taskId, files }: DiffPageClientProps) {
                 >
                   {t("diffMode")}
                 </button>
+                <button
+                  onClick={() => setViewMode("review")}
+                  className={`px-2.5 py-1 text-xs rounded transition-colors flex items-center gap-1 ${
+                    viewMode === "review"
+                      ? "bg-bg-surface text-text-primary font-medium shadow-xs"
+                      : "text-text-muted hover:text-text-secondary"
+                  }`}
+                >
+                  {t("reviewMode")}
+                  {totalCommentCount > 0 && (
+                    <span className="inline-flex items-center justify-center w-4 h-4 text-[10px] font-medium text-white bg-brand-primary rounded-full">
+                      {totalCommentCount}
+                    </span>
+                  )}
+                </button>
                 {!isDeletedFile && (
                   <button
                     onClick={() => setViewMode("edit")}
@@ -270,6 +325,22 @@ export default function DiffPageClient({ taskId, files }: DiffPageClientProps) {
                 />
               </span>
 
+              {/* 코멘트 내보내기 버튼 */}
+              {totalCommentCount > 0 && (
+                <button
+                  onClick={handleExportComments}
+                  disabled={exportingComments}
+                  className="flex items-center gap-1 px-2 py-1 text-xs text-text-secondary hover:text-text-primary border border-border-default rounded hover:bg-bg-surface transition-colors shrink-0"
+                  title={t("exportComments")}
+                >
+                  <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 010 1.5h-1.5a.25.25 0 00-.25.25v7.5c0 .138.112.25.25.25h12.5a.25.25 0 00.25-.25v-7.5a.25.25 0 00-.25-.25h-1.5a.75.75 0 010-1.5h1.5c.966 0 1.75.784 1.75 1.75v7.5A1.75 1.75 0 0114.25 16H1.75A1.75 1.75 0 010 14.25v-7.5z" />
+                    <path d="M3.25 4a.75.75 0 01.042-1.06l4-3.75a.75.75 0 011.042 0l4 3.75A.75.75 0 0111.75 4H8.75v7.25a.75.75 0 01-1.5 0V4H3.25z" />
+                  </svg>
+                  {exportingComments ? t("commentExporting") : t("exportComments")}
+                </button>
+              )}
+
               {/* Viewed 체크박스 */}
               <label className="flex items-center gap-1.5 shrink-0 cursor-pointer select-none">
                 <input
@@ -290,6 +361,13 @@ export default function DiffPageClient({ taskId, files }: DiffPageClientProps) {
                 <div className="flex-1 flex items-center justify-center h-full bg-bg-page">
                   <div className="text-text-muted text-sm">Loading...</div>
                 </div>
+              ) : viewMode === "review" ? (
+                <DiffViewWithComments
+                  originalContent={fileContent.original}
+                  modifiedContent={fileContent.modified}
+                  filePath={selectedFile}
+                  taskId={taskId}
+                />
               ) : viewMode === "diff" ? (
                 <DiffMonacoViewer
                   originalContent={fileContent.original}

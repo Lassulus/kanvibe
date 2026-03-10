@@ -4,6 +4,7 @@ import { KanbanTask } from "../entities/KanbanTask";
 import { Project } from "../entities/Project";
 import { PaneLayoutConfig } from "../entities/PaneLayoutConfig";
 import { AppSettings } from "../entities/AppSettings";
+import { DiffComment } from "../entities/DiffComment";
 
 /**
  * TypeORM CLI 전용 DataSource 설정.
@@ -20,7 +21,7 @@ function buildDatabaseUrl(): string {
 export default new DataSource({
   type: "postgres",
   url: process.env.DATABASE_URL ?? buildDatabaseUrl(),
-  entities: [KanbanTask, Project, PaneLayoutConfig, AppSettings],
+  entities: [KanbanTask, Project, PaneLayoutConfig, AppSettings, DiffComment],
   migrations: ["src/migrations/*.ts"],
   synchronize: false,
   logging: true,

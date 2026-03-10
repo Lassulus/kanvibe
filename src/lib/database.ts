@@ -4,6 +4,7 @@ import { KanbanTask } from "@/entities/KanbanTask";
 import { Project } from "@/entities/Project";
 import { PaneLayoutConfig } from "@/entities/PaneLayoutConfig";
 import { AppSettings } from "@/entities/AppSettings";
+import { DiffComment } from "@/entities/DiffComment";
 import { InitialSchema1770854400000 } from "@/migrations/1770854400000-InitialSchema";
 import { AddPrUrlToKanbanTasks1770854400001 } from "@/migrations/1770854400001-AddPrUrlToKanbanTasks";
 import { AddIsWorktreeToProjects1770854400002 } from "@/migrations/1770854400002-AddIsWorktreeToProjects";
@@ -16,6 +17,7 @@ import { AddPriorityToKanbanTasks1771344000000 } from "@/migrations/177134400000
 import { AddColorIndexToProjects1771343199455 } from "@/migrations/1771343199455-AddColorIndexToProjects";
 import { ReplaceColorIndexWithColor1771388085809 } from "@/migrations/1771388085809-ReplaceColorIndexWithColor";
 import { FillEmptyBaseBranch1771400000000 } from "@/migrations/1771400000000-FillEmptyBaseBranch";
+import { AddDiffComments1771500000000 } from "@/migrations/1771500000000-AddDiffComments";
 
 /**
  * TypeORM DataSource 싱글턴.
@@ -36,8 +38,8 @@ function createDataSource(): DataSource {
   return new DataSource({
     type: "postgres",
     url: process.env.DATABASE_URL ?? buildDatabaseUrl(),
-    entities: [KanbanTask, Project, PaneLayoutConfig, AppSettings],
-    migrations: [InitialSchema1770854400000, AddPrUrlToKanbanTasks1770854400001, AddIsWorktreeToProjects1770854400002, AddPaneLayoutConfig1771048256887, AssignDisplayOrder1771166346785, AddAppSettings1771166907165, AddPendingStatus1771171200000, RemoveBranchNameUnique1771257600000, AddPriorityToKanbanTasks1771344000000, AddColorIndexToProjects1771343199455, ReplaceColorIndexWithColor1771388085809, FillEmptyBaseBranch1771400000000],
+    entities: [KanbanTask, Project, PaneLayoutConfig, AppSettings, DiffComment],
+    migrations: [InitialSchema1770854400000, AddPrUrlToKanbanTasks1770854400001, AddIsWorktreeToProjects1770854400002, AddPaneLayoutConfig1771048256887, AssignDisplayOrder1771166346785, AddAppSettings1771166907165, AddPendingStatus1771171200000, RemoveBranchNameUnique1771257600000, AddPriorityToKanbanTasks1771344000000, AddColorIndexToProjects1771343199455, ReplaceColorIndexWithColor1771388085809, FillEmptyBaseBranch1771400000000, AddDiffComments1771500000000],
     synchronize: false,
     logging: process.env.NODE_ENV !== "production",
   });
@@ -89,4 +91,9 @@ export async function getPaneLayoutConfigRepository(): Promise<Repository<PaneLa
 export async function getAppSettingsRepository(): Promise<Repository<AppSettings>> {
   const ds = await getDataSource();
   return getRepositoryByTable<AppSettings>(ds, "app_settings");
+}
+
+export async function getDiffCommentRepository(): Promise<Repository<DiffComment>> {
+  const ds = await getDataSource();
+  return getRepositoryByTable<DiffComment>(ds, "diff_comments");
 }

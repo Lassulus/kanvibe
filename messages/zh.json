@@ -251,6 +251,19 @@
     "viewDiff": "查看差异",
     "fileCount": "已更改 {count} 个文件",
     "viewed": "已查看",
-    "markViewed": "查看"
+    "markViewed": "查看",
+    "reviewMode": "审查",
+    "commentPlaceholder": "添加审查评论... (Ctrl+Enter 提交, Esc 取消)",
+    "commentShortcut": "Ctrl+Enter 提交 · Esc 取消",
+    "commentCancel": "取消",
+    "commentAdd": "添加评论",
+    "commentEdit": "编辑评论",
+    "commentDelete": "删除评论",
+    "commentCount": "{count} 条评论",
+    "commentOnLine": "在第 {line} 行评论",
+    "commentClickHint": "点击添加评论",
+    "exportComments": "复制审查",
+    "commentExporting": "复制中...",
+    "commentExported": "已复制到剪贴板"
   }
 }

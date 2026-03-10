@@ -288,6 +288,12 @@ body {
   font-family: var(--font-sans);
 }
 
+/* diff 코멘트 glyph margin 아이콘 */
+.diff-comment-glyph {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16' fill='%234285F4'%3E%3Cpath d='M1 2.75C1 1.784 1.784 1 2.75 1h10.5c.966 0 1.75.784 1.75 1.75v7.5A1.75 1.75 0 0113.25 12H9.06l-2.573 2.573A1.458 1.458 0 014 13.543V12H2.75A1.75 1.75 0 011 10.25v-7.5z'/%3E%3C/svg%3E") center center no-repeat !important;
+  cursor: pointer;
+}
+
 /* xterm 터미널이 컨테이너를 꽉 채우도록 강제 */
 .xterm {
   height: 100%;
